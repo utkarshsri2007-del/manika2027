@@ -10,8 +10,6 @@
     <style>
         /* =========================================================
          * GLOBAL RESET & MOBILE-FIRST CRASH-PROOF DEFAULTS
-         * - Zero heavy filter: blur() on animated elements
-         * - Strictly transform & opacity animations
          * ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -24,7 +22,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #070512;
+            background: #000000;
             color: #fff8f0;
             font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -41,7 +39,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.45s ease;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -86,12 +84,17 @@
         }
 
         /* =========================================================
-         * PAGE 1 — PARIS MIDNIGHT & EIFFEL TOWER REVEAL
+         * PAGE 1 — PITCH BLACK -> COUNTDOWN -> EIFFEL REVEAL
          * ========================================================= */
         #page1 {
-            background: linear-gradient(180deg, #060410 0%, #16091f 55%, #240c24 100%);
+            background: #000000;
             justify-content: space-between;
             z-index: 10;
+            transition: background 3.5s ease-in-out;
+        }
+
+        #page1.tower-lit {
+            background: linear-gradient(180deg, #060410 0%, #16091f 55%, #240c24 100%);
         }
 
         /* Real Photo Background (Primary) */
@@ -104,6 +107,11 @@
             object-position: center bottom;
             z-index: 0;
             opacity: 0.92;
+            transition: opacity 0.6s ease;
+        }
+
+        .eiffel-photo.is-broken {
+            display: none;
         }
 
         /* Lightweight Inline SVG Eiffel Tower Fallback */
@@ -116,6 +124,7 @@
             z-index: 0;
             pointer-events: none;
             overflow: hidden;
+            background: radial-gradient(circle at 50% 62%, rgba(255, 198, 110, 0.14) 0%, rgba(16, 9, 32, 0.95) 58%, #05030b 100%);
         }
 
         .eiffel-svg-wrap.is-fallback {
@@ -128,24 +137,24 @@
             display: block;
         }
 
-        /* Rotating Summit Beacon Beam (Transform Only) */
+        /* Rotating Summit Beacon Beam */
         .beacon-beam {
             position: absolute;
-            top: 12%;
+            top: 16%;
             left: 50%;
             width: 140vw;
             height: 3px;
             margin-left: -70vw;
-            background: linear-gradient(90deg, rgba(255,244,200,0) 0%, rgba(255,244,200,0.55) 50%, rgba(255,244,200,0) 100%);
+            background: linear-gradient(90deg, rgba(255,244,200,0) 0%, rgba(255,244,200,0.6) 50%, rgba(255,244,200,0) 100%);
             opacity: 0;
             transform-origin: center center;
-            transition: opacity 1.4s ease;
+            transition: opacity 2s ease;
             pointer-events: none;
             z-index: 1;
         }
 
         #page1.tower-lit .beacon-beam {
-            opacity: 0.7;
+            opacity: 0.72;
             animation: beaconSweep 7s linear infinite;
         }
 
@@ -155,38 +164,44 @@
             100% { transform: rotate(-18deg); }
         }
 
-        /* Dark-to-Lit Reveal Overlay (No filter: brightness on huge images!) */
+        /* Pitch Black Start Mask -> Slowly Reveals Tower Lights */
         .p1-dark-mask {
             position: absolute;
             inset: 0;
-            background: #04020a;
-            opacity: 0.88;
-            transition: opacity 2s ease;
+            background: #000000;
+            opacity: 1;
+            transition: opacity 3.5s ease-in-out;
             z-index: 2;
             pointer-events: none;
         }
 
         #page1.tower-lit .p1-dark-mask {
-            opacity: 0.22;
+            opacity: 0.2;
         }
 
         /* Readability Gradient Scrim */
         .p1-scrim {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(8, 4, 18, 0.58) 0%, rgba(8, 4, 18, 0.08) 38%, rgba(8, 4, 18, 0.2) 64%, rgba(12, 4, 20, 0.78) 100%);
+            background: linear-gradient(180deg, rgba(8, 4, 18, 0.55) 0%, rgba(8, 4, 18, 0.08) 38%, rgba(8, 4, 18, 0.2) 64%, rgba(12, 4, 20, 0.8) 100%);
+            opacity: 0;
+            transition: opacity 2.5s ease;
             z-index: 3;
             pointer-events: none;
         }
 
-        /* Lightweight Golden Sparkles (Max 16 dots, opacity only) */
+        #page1.tower-lit .p1-scrim {
+            opacity: 1;
+        }
+
+        /* Lightweight Golden Sparkles */
         .sparkles-layer {
             position: absolute;
             inset: 0;
             z-index: 4;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 1.2s ease;
+            transition: opacity 2.2s ease;
         }
 
         #page1.tower-lit .sparkles-layer {
@@ -218,16 +233,17 @@
             touch-action: manipulation;
         }
 
-        /* Stage 2: 3-2-1 Countdown Overlay */
+        /* 3-2-1 Countdown Overlay on Pure Black */
         .countdown-overlay {
             position: absolute;
             inset: 0;
-            z-index: 7;
+            z-index: 8;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             pointer-events: none;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.45s ease;
         }
 
         .countdown-overlay.is-hidden {
@@ -236,16 +252,16 @@
 
         .countdown-num {
             font-family: 'Playfair Display', Georgia, serif;
-            font-size: clamp(5rem, 26vw, 8.5rem);
+            font-size: clamp(5.5rem, 28vw, 9rem);
             font-weight: 600;
             color: #fff3d2;
-            text-shadow: 0 0 28px rgba(255, 200, 120, 0.85), 0 0 10px rgba(244, 114, 182, 0.65);
+            text-shadow: 0 0 28px rgba(255, 200, 120, 0.9), 0 0 12px rgba(244, 114, 182, 0.65);
             opacity: 0;
             transform: scale(0.6);
         }
 
         .countdown-num.pop {
-            animation: countPop 0.9s ease forwards;
+            animation: countPop 0.95s ease forwards;
         }
 
         @keyframes countPop {
@@ -255,7 +271,7 @@
             100% { opacity: 0; transform: scale(1.22); }
         }
 
-        /* Stage 4: Page 1 Foreground Content */
+        /* Page 1 Foreground Content */
         .p1-content {
             position: relative;
             z-index: 6;
@@ -270,7 +286,7 @@
             pointer-events: none;
             opacity: 0;
             transform: translateY(10px);
-            transition: opacity 0.9s ease, transform 0.9s ease;
+            transition: opacity 1.1s ease, transform 1.1s ease;
         }
 
         #page1.text-revealed .p1-content {
@@ -626,1030 +642,4 @@
         }
 
         .polaroid-media {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 4px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 1.05rem;
-            background: #143c32;
-        }
-
-        .polaroid-media img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .polaroid-caption {
-            margin-top: 3px;
-            font-size: 0.45rem;
-            font-weight: 600;
-            color: #5b2839;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: center;
-        }
-
-        .video-pill {
-            position: absolute;
-            right: 2px;
-            bottom: 2px;
-            padding: 2px 5px;
-            border-radius: 999px;
-            background: rgba(16, 48, 40, 0.9);
-            border: 1px solid rgba(255, 226, 156, 0.85);
-            color: #fff6e2;
-            font-size: 0.44rem;
-            font-weight: 600;
-            line-height: 1;
-        }
-
-        .p3-bottom-btn {
-            position: relative;
-            z-index: 2;
-            margin: 6px auto 12px;
-            padding: 13px 30px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 224, 174, 0.72);
-            background: linear-gradient(135deg, rgba(226, 172, 98, 0.34), rgba(14, 58, 46, 0.94));
-            color: #fff7e6;
-            font-family: inherit;
-            font-size: 0.92rem;
-            font-weight: 500;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
-        }
-
-        .p3-bottom-btn:active { transform: scale(0.95); }
-
-        /* =========================================================
-         * LIGHTBOX MODAL (Page 3 Media Viewer)
-         * ========================================================= */
-        #lightbox {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            padding: 18px 14px;
-            align-items: center;
-            justify-content: center;
-            background: rgba(3, 12, 10, 0.92);
-        }
-
-        #lightbox.is-open { display: flex; }
-
-        .lb-card {
-            position: relative;
-            width: 100%;
-            max-width: 390px;
-            border-radius: 22px;
-            padding: 16px;
-            background: linear-gradient(160deg, #0f3028 0%, #071814 100%);
-            border: 1px solid rgba(246, 218, 152, 0.48);
-            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
-            text-align: center;
-        }
-
-        .lb-top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .lb-counter {
-            padding: 4px 11px;
-            border-radius: 999px;
-            background: rgba(255, 224, 158, 0.14);
-            border: 1px solid rgba(255, 224, 158, 0.38);
-            font-size: 0.74rem;
-            font-weight: 500;
-            color: #ffeec8;
-        }
-
-        .lb-close {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: 1px solid rgba(246, 218, 152, 0.45);
-            background: rgba(6, 22, 18, 0.92);
-            color: #fff6e4;
-            font-size: 1.05rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .lb-media {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1px solid rgba(246, 218, 152, 0.35);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #061a15;
-            margin-bottom: 12px;
-        }
-
-        .lb-media img, .lb-media video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-            transition: transform 0.2s ease;
-        }
-
-        .lb-fallback-icon { font-size: 2.5rem; margin-bottom: 6px; }
-        .lb-fallback-name { font-size: 0.75rem; color: #e6f5ef; opacity: 0.88; }
-        .lb-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; color: #fff6e6; }
-        .lb-caption { margin: 6px 4px 12px; font-size: 0.84rem; line-height: 1.48; color: #cce7df; }
-
-        .lb-nav-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .lb-btn {
-            padding: 8px 14px;
-            border-radius: 999px;
-            border: 1px solid rgba(246, 218, 152, 0.45);
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff6e4;
-            font-family: inherit;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-
-        .lb-btn:active { transform: scale(0.95); }
-
-        /* =========================================================
-         * PAGE 4 — DEEP MIDNIGHT VELVET WAX-SEALED LETTER
-         * ========================================================= */
-        #page4 {
-            padding: calc(env(safe-area-inset-top, 14px) + 52px) 18px calc(env(safe-area-inset-bottom, 20px) + 34px);
-            background: linear-gradient(180deg, #1b0a15 0%, #2a1020 50%, #371326 100%);
-            z-index: 40;
-        }
-
-        .embers-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-        }
-
-        .ember {
-            position: absolute;
-            bottom: -10px;
-            width: 3px;
-            height: 3px;
-            border-radius: 50%;
-            background: #f5cfa0;
-            box-shadow: 0 0 6px rgba(245, 207, 160, 0.75);
-            opacity: 0;
-            animation: emberRise linear infinite;
-        }
-
-        @keyframes emberRise {
-            0% { transform: translate3d(0, 0, 0); opacity: 0; }
-            20% { opacity: 0.8; }
-            80% { opacity: 0.5; }
-            100% { transform: translate3d(var(--edrift, 14px), -94dvh, 0); opacity: 0; }
-        }
-
-        .p4-header { position: relative; z-index: 2; text-align: center; margin-bottom: 18px; }
-
-        .p4-title {
-            font-family: 'Great Vibes', 'Brush Script MT', cursive;
-            font-size: clamp(2.15rem, 9vw, 3.1rem);
-            color: #ffe6ee;
-        }
-
-        .envelope-stage {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 460px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 6px auto 18px;
-        }
-
-        .envelope {
-            position: relative;
-            width: 280px;
-            height: 174px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(155deg, #fbf0e8 0%, #edd4cb 100%);
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .envelope:active { transform: scale(0.97); }
-
-        .env-flap {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 0;
-            border-left: 140px solid transparent;
-            border-right: 140px solid transparent;
-            border-top: 96px solid #e4c2b8;
-            transform-origin: top center;
-            transition: transform 0.5s ease;
-            z-index: 3;
-        }
-
-        .envelope.is-open .env-flap { transform: rotateX(180deg); z-index: 1; }
-
-        .wax-seal {
-            position: relative;
-            z-index: 4;
-            width: 78px;
-            height: 78px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #c93b5b, #6f1229);
-            border: 2px solid #f4cc92;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-            color: #fff3e6;
-            font-size: 0.55rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            line-height: 1.15;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        .wax-seal span { font-size: 1rem; margin-bottom: 2px; }
-        .envelope.is-open .wax-seal { opacity: 0; transform: scale(0.5); pointer-events: none; }
-        .env-hint { margin-top: 10px; font-size: 0.78rem; color: #e4c2cf; }
-
-        .letter-card {
-            display: none;
-            width: 100%;
-            margin-top: 18px;
-            padding: 24px 20px;
-            border-radius: 20px;
-            background: linear-gradient(180deg, #fffaf6 0%, #f9eef0 100%);
-            color: #381829;
-            border: 1.5px solid #e6be8a;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-            line-height: 1.72;
-            font-size: 0.92rem;
-            text-align: left;
-            user-select: text;
-            -webkit-user-select: text;
-            animation: letterReveal 0.45s ease forwards;
-        }
-
-        .letter-card.is-visible { display: block; }
-
-        @keyframes letterReveal {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .letter-body { white-space: pre-wrap; }
-
-        .letter-sign {
-            margin-top: 16px;
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: 1.12rem;
-            font-weight: 600;
-            color: #6d1936;
-            text-align: right;
-        }
-
-        .back-start-btn {
-            position: relative;
-            z-index: 2;
-            margin-top: 18px;
-            padding: 10px 22px;
-            border-radius: 999px;
-            border: 1px solid rgba(244, 200, 178, 0.4);
-            background: rgba(255, 255, 255, 0.08);
-            color: #ffe8ee;
-            font-family: inherit;
-            font-size: 0.84rem;
-            cursor: pointer;
-        }
-
-        .back-start-btn:active { transform: scale(0.95); }
-    </style>
-</head>
-<body>
-
-    <!-- Persistent Audio (outside all pages, preload="metadata" for low memory) -->
-    <audio id="bgSong" src="snowman.mp3" loop preload="metadata"></audio>
-
-    <!-- Floating Play/Pause Pill (Pages 2–4) -->
-    <button id="musicToggle" class="music-pill" type="button" aria-label="Toggle music">
-        <span class="music-dot" aria-hidden="true"></span>
-        <span id="musicToggleLabel">Play</span>
-    </button>
-
-    <!-- =========================================================
-     * PAGE 1 — PARIS MIDNIGHT & EIFFEL TOWER REVEAL
-     * ========================================================= -->
-    <section id="page1" class="page is-visible is-active" aria-label="Welcome — Happy New Year 2027">
-        <img id="eiffelPhoto" src="eiffel.jpg" alt="Eiffel Tower" class="eiffel-photo"
-             onerror="this.style.display='none'; document.getElementById('eiffelSvgWrap').classList.add('is-fallback');">
-
-        <!-- Clean Lightweight Inline SVG Eiffel Tower Fallback -->
-        <div id="eiffelSvgWrap" class="eiffel-svg-wrap" aria-hidden="true">
-            <svg class="eiffel-svg" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="towerGold" x1="180" y1="50" x2="180" y2="610" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#fff4c8" />
-                        <stop offset="28%" stop-color="#ffd166" />
-                        <stop offset="72%" stop-color="#c97a20" />
-                        <stop offset="100%" stop-color="#5e320b" />
-                    </linearGradient>
-                </defs>
-                <!-- Antenna -->
-                <line x1="180" y1="22" x2="180" y2="70" stroke="#ffe7a6" stroke-width="2.5" stroke-linecap="round" />
-                <circle cx="180" cy="60" r="5" fill="#fffdf0" />
-                <!-- Upper Tier -->
-                <path d="M175,70 L185,70 C188,125 192,175 196,210 L164,210 C168,175 172,125 175,70 Z" fill="url(#towerGold)" />
-                <rect x="158" y="206" width="44" height="8" rx="1.5" fill="#ffe7a8" />
-                <!-- Mid Tier -->
-                <path d="M164,214 L196,214 C202,280 218,346 234,408 L126,408 C142,346 158,280 164,214 Z" fill="url(#towerGold)" />
-                <rect x="118" y="404" width="124" height="10" rx="1.5" fill="#ffe7a8" />
-                <!-- Base Tier -->
-                <path d="M124,414 L236,414 C250,478 274,548 308,616 L242,616 C230,558 210,526 180,526 C150,526 130,558 118,616 L52,616 C86,548 110,478 124,414 Z" fill="url(#towerGold)" />
-                <rect x="92" y="494" width="176" height="10" rx="1.5" fill="#ffe7a8" />
-                <!-- Inner Arch -->
-                <path d="M118,616 C128,554 150,526 180,526 C210,526 232,554 242,616 Z" fill="#090616" />
-                <!-- Minimal Lattice Lines -->
-                <g stroke="#2a1506" stroke-width="1.2" stroke-opacity="0.5">
-                    <path d="M164,220 L196,260 M196,220 L164,260 M154,265 L206,315 M206,265 L154,315 M142,320 L218,385 M218,320 L142,385" />
-                    <path d="M128,420 L232,490 M232,420 L128,490" />
-                </g>
-            </svg>
-        </div>
-
-        <div class="beacon-beam" aria-hidden="true"></div>
-        <div class="p1-dark-mask" aria-hidden="true"></div>
-        <div class="p1-scrim" aria-hidden="true"></div>
-        <div id="sparklesLayer" class="sparkles-layer" aria-hidden="true"></div>
-        <canvas id="skyCanvas" aria-hidden="true"></canvas>
-
-        <!-- Stage 2: 3-2-1 Countdown -->
-        <div id="countdownOverlay" class="countdown-overlay" aria-live="polite">
-            <span id="countdownNum" class="countdown-num"></span>
-        </div>
-
-        <!-- Stage 4: Text & Continue -->
-        <div class="p1-content">
-            <header>
-                <h1 class="p1-title">Happy New Year 2027</h1>
-            </header>
-            <footer class="p1-bottom">
-                <p class="p1-greeting">Happiest New year to the special person of my life ✨💖</p>
-                <span class="p1-badge">To Manika</span>
-                <button id="toPage2Btn" class="primary-btn" type="button">Continue &rarr;</button>
-                <p class="p1-hint">Tap anywhere for fireworks &amp; sound ✨</p>
-            </footer>
-        </div>
-    </section>
-
-    <!-- =========================================================
-     * PAGE 2 — WINTER STARLIGHT MUSIC INTRO
-     * ========================================================= -->
-    <section id="page2" class="page" aria-label="Music Intro — Snowman by Sia">
-        <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
-        <div class="music-card">
-            <div id="vinylBadge" class="vinyl-badge" aria-hidden="true">❄️</div>
-            <h2 class="p2-title">A Little Song For You ❄️</h2>
-            <p class="p2-text">Before we step into our memories, let's play a song that feels just like you... ❄️🎶</p>
-            <div id="nowPlayingLabel" class="now-playing">Now Playing: Snowman — Sia</div>
-            <button id="playAndOpenBtn" class="play-glow-btn" type="button">Play Song &amp; Open Memories 🎵</button>
-            <button id="manualToPage3Btn" class="p2-next-btn" type="button">Open Memory Tree &rarr;</button>
-        </div>
-    </section>
-
-    <!-- =========================================================
-     * PAGE 3 — ENCHANTED MIDNIGHT FOREST MEMORY TREE
-     * ========================================================= -->
-    <section id="page3" class="page" aria-label="Our Memory Tree">
-        <div class="forest-backdrop" aria-hidden="true">
-            <div class="moon-halo"></div>
-            <svg class="distant-pines" viewBox="0 0 800 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0,200 L0,145 L38,100 L72,145 L118,88 L156,142 L208,112 L256,154 L310,94 L356,148 L412,118 L466,156 L520,98 L572,150 L628,114 L678,154 L732,96 L800,144 L800,200 Z" fill="#04110f" />
-            </svg>
-        </div>
-        <div class="fireflies-layer" id="firefliesLayer" aria-hidden="true"></div>
-
-        <header class="p3-header">
-            <h2 class="p3-title">Our Memory Tree 🎄✨</h2>
-            <p class="p3-subtitle">Tap any glowing ornament to open it</p>
-        </header>
-
-        <div class="tree-stage">
-            <svg class="tree-svg" viewBox="0 0 380 540" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                    <linearGradient id="trunkGrad" x1="190" y1="524" x2="190" y2="420" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#2e1b0f" />
-                        <stop offset="100%" stop-color="#8b5b34" />
-                    </linearGradient>
-                    <linearGradient id="tier1" x1="190" y1="42" x2="190" y2="162" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#227961" /><stop offset="100%" stop-color="#10493a" />
-                    </linearGradient>
-                    <linearGradient id="tier2" x1="190" y1="110" x2="190" y2="262" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#1d6d57" /><stop offset="100%" stop-color="#0d3f32" />
-                    </linearGradient>
-                    <linearGradient id="tier3" x1="190" y1="196" x2="190" y2="362" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#185f4c" /><stop offset="100%" stop-color="#0a342a" />
-                    </linearGradient>
-                    <linearGradient id="tier4" x1="190" y1="286" x2="190" y2="452" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#145242" /><stop offset="100%" stop-color="#082921" />
-                    </linearGradient>
-                </defs>
-
-                <!-- Trunk -->
-                <path d="M170 518 L176 420 L204 420 L210 518 Z" fill="url(#trunkGrad)" />
-
-                <!-- 4-Tier Snow-Dusted Evergreen -->
-                <path d="M190,278 L30,446 Q190,468 350,446 Z" fill="url(#tier4)" />
-                <path d="M190,192 L54,358 Q190,382 326,358 Z" fill="url(#tier3)" />
-                <path d="M190,108 L86,260 Q190,282 294,260 Z" fill="url(#tier2)" />
-                <path d="M190,42 L118,162 Q190,180 262,162 Z" fill="url(#tier1)" />
-
-                <!-- Snow Edge Highlights -->
-                <path d="M118,162 Q154,174 190,168 Q226,174 262,162" stroke="#e9f6f2" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round" fill="none" />
-                <path d="M86,260 Q138,274 190,268 Q242,274 294,260" stroke="#e9f6f2" stroke-opacity="0.42" stroke-width="2.8" stroke-linecap="round" fill="none" />
-                <path d="M54,358 Q122,374 190,368 Q258,374 326,358" stroke="#e9f6f2" stroke-opacity="0.38" stroke-width="3" stroke-linecap="round" fill="none" />
-                <path d="M30,446 Q110,462 190,456 Q270,462 350,446" stroke="#e9f6f2" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round" fill="none" />
-
-                <!-- Fairy-Light Garlands -->
-                <path d="M134,142 Q190,166 246,142" stroke="#f6d89c" stroke-opacity="0.52" stroke-width="1.4" fill="none" />
-                <path d="M100,236 Q190,274 280,236" stroke="#f6d89c" stroke-opacity="0.5" stroke-width="1.4" fill="none" />
-                <path d="M70,332 Q190,382 310,332" stroke="#f6d89c" stroke-opacity="0.48" stroke-width="1.5" fill="none" />
-                <path d="M46,422 Q190,476 334,422" stroke="#f6d89c" stroke-opacity="0.45" stroke-width="1.5" fill="none" />
-
-                <!-- 12 Twinkling Bulbs (populated via JS) -->
-                <g id="fairyBulbsGroup"></g>
-
-                <!-- Pulsing Golden Star Topper -->
-                <g class="star-topper-rays">
-                    <line x1="190" y1="6" x2="190" y2="62" stroke="#fff4cc" stroke-width="1.5" stroke-linecap="round" />
-                    <line x1="162" y1="34" x2="218" y2="34" stroke="#fff4cc" stroke-width="1.5" stroke-linecap="round" />
-                </g>
-                <polygon points="190,14 195,28 210,28 198,37 202,51 190,42 178,51 182,37 170,28 185,28" fill="#fff3c4" stroke="#f4c678" stroke-width="1" />
-            </svg>
-            <div id="ornamentsLayer"></div>
-        </div>
-
-        <button id="toPage4Btn" class="p3-bottom-btn" type="button">Open Your Letter &rarr;</button>
-    </section>
-
-    <!-- =========================================================
-     * PAGE 4 — DEEP MIDNIGHT VELVET WAX-SEALED LETTER
-     * ========================================================= -->
-    <section id="page4" class="page" aria-label="A Letter From My Heart">
-        <div class="embers-layer" id="embersLayer" aria-hidden="true"></div>
-        <header class="p4-header">
-            <h2 class="p4-title">A Letter From My Heart 💌</h2>
-        </header>
-
-        <div class="envelope-stage">
-            <button id="envelopeBtn" class="envelope" type="button" aria-label="Tap to open wax-sealed envelope">
-                <span class="env-flap" aria-hidden="true"></span>
-                <span class="wax-seal" aria-hidden="true">
-                    <span>💌</span>
-                    For Manika<br>Tap Seal
-                </span>
-            </button>
-            <p id="envHint" class="env-hint">For Manika 💌 &mdash; Tap the seal to open</p>
-
-            <article id="letterCard" class="letter-card" aria-live="polite">
-                <p class="letter-body">Happiest happieee new year manikaa ✨💖......dekho bolne ke liye bohtt zyada hai nhii prr phir bhi thankuuu for being with me in this year after soo many galtiya of mee aap tbhi sath mein uske liye thankuuu ✨....and agle saal bhi rehna chahe kch bhi ldd lena sb kr lena prr chor kr nhh jana aur aese hi humesha apne chulbuli si nature ke sath preshan krna prr baat meri sunni pdegi 😂... bohtt sunte hai tumhri kch meri bhi suno and always be happy and being uhhh kyuki jaisii ho waise bohtt achii lgti hai aur please kbhi change nhh hona aur thoda sa excitement laoo yrrrrrrrr......but genuinely thank full to God ki aap mere life aai usse aur bhi achii bnai ✨....haa kbhi kbhi mummy ke trh daatati ho prr thik hai koi baat nhi maaf kiya jao....baki msst ho yrrrrrrrr bss aesi hi rehna humesha ohkiiii bby gurll ✨💖..... Happy New year 2027 phir see ✨</p>
-                <div class="letter-sign">&mdash; Utkarsh 💖</div>
-            </article>
-        </div>
-
-        <button id="backToStartBtn" class="back-start-btn" type="button">&larr; Back to Start</button>
-    </section>
-
-    <!-- =========================================================
-     * LIGHTBOX MODAL
-     * ========================================================= -->
-    <div id="lightbox" role="dialog" aria-modal="true" aria-label="Memory viewer">
-        <div class="lb-card">
-            <div class="lb-top-row">
-                <span id="lbCounter" class="lb-counter">1 / 10</span>
-                <button id="lbClose" class="lb-close" type="button" aria-label="Close">✕</button>
-            </div>
-            <div id="lbMedia" class="lb-media"></div>
-            <h3 id="lbTitle" class="lb-title"></h3>
-            <p id="lbCaption" class="lb-caption"></p>
-            <div class="lb-nav-row">
-                <button id="lbPrev" class="lb-btn" type="button">&larr; Prev</button>
-                <button id="lbRotate" class="lb-btn" type="button">↻ Rotate 90°</button>
-                <button id="lbNext" class="lb-btn" type="button">Next &rarr;</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        (function () {
-            'use strict';
-
-            /* Exact 10 Memory Tree Filenames in 1-2-3-4 tier layout */
-            var MEMORIES = [
-                { src: '35430.jpg', type: 'image', title: 'Sweet Smile', caption: 'Your smile has this beautiful way of making even an ordinary moment feel special. ✨', icon: '🌸', gradient: 'linear-gradient(135deg, #c94b75, #692344)', x: 50, y: 15, tilt: -2, swayDur: 4.1, swayDelay: 0.2 },
-                { src: '33394.jpg', type: 'image', title: 'Golden Glow', caption: 'One of those moments worth holding onto forever. 💫', icon: '✨', gradient: 'linear-gradient(135deg, #d89b4a, #7d4a22)', x: 35, y: 31, tilt: -4, swayDur: 4.6, swayDelay: 0.6 },
-                { src: '34299.jpg', type: 'image', title: 'Pure Happiness', caption: 'Laughter and light in one frame. 😊', icon: '💖', gradient: 'linear-gradient(135deg, #b83b5e, #581834)', x: 65, y: 31, tilt: 4, swayDur: 4.3, swayDelay: 1.1 },
-                { src: '17175.mp4', type: 'video', title: 'Little Clip #1', caption: 'A favorite video memory to replay whenever we smile. 🎬', icon: '🎥', gradient: 'linear-gradient(135deg, #3c8d7a, #163d34)', x: 25, y: 49, tilt: -3, swayDur: 4.8, swayDelay: 0.4 },
-                { src: '17433.jpg', type: 'image', title: 'Warm Vibes', caption: 'That effortless warmth you bring everywhere. 🌷', icon: '🌷', gradient: 'linear-gradient(135deg, #d46d86, #6d2c42)', x: 50, y: 47, tilt: 2, swayDur: 3.9, swayDelay: 0.9 },
-                { src: '16408.jpg', type: 'image', title: 'Favorite Frame', caption: 'Simple, genuine, and unforgettable. 🤍', icon: '🤍', gradient: 'linear-gradient(135deg, #7f6aa8, #3d2c5e)', x: 75, y: 49, tilt: 3, swayDur: 4.5, swayDelay: 1.3 },
-                { src: '26891.mp4', type: 'video', title: 'Little Clip #2', caption: 'Another moment that never gets old. 🎞️', icon: '🎬', gradient: 'linear-gradient(135deg, #b36b3e, #542d17)', x: 16, y: 67, tilt: -4, swayDur: 4.2, swayDelay: 0.7 },
-                { src: '13505.png', type: 'image', title: 'Chulbuli Energy', caption: 'Stay just as fun and bright always! 😂✨', icon: '😂', gradient: 'linear-gradient(135deg, #c9587c, #5d233d)', x: 39, y: 65, tilt: 2, swayDur: 4.7, swayDelay: 0.3 },
-                { src: '7587.jpg', type: 'image', title: 'Shining Bright', caption: 'Here is to many more memories in 2027. 🌟', icon: '🌟', gradient: 'linear-gradient(135deg, #d9a452, #6f471e)', x: 61, y: 65, tilt: -2, swayDur: 4.4, swayDelay: 1.0 },
-                { src: '9960.png', type: 'image', title: 'Forever Special', caption: 'Wishing you endless joy and peace this year. 🌸', icon: '🌸', gradient: 'linear-gradient(135deg, #5d8ea8, #244558)', x: 84, y: 67, tilt: 4, swayDur: 4.0, swayDelay: 0.5 }
-            ];
-
-            /* Page 1: Max 16 lightweight golden sparkles */
-            var sparklesLayer = document.getElementById('sparklesLayer');
-            for (var sp = 0; sp < 16; sp++) {
-                var dot = document.createElement('span');
-                dot.className = 'sparkle-dot';
-                var sz = 2.5 + Math.random() * 2.5;
-                dot.style.width = sz.toFixed(1) + 'px';
-                dot.style.height = sz.toFixed(1) + 'px';
-                var topPct = 18 + Math.random() * 60;
-                var spread = topPct < 38 ? 8 : topPct < 58 ? 16 : 26;
-                dot.style.top = topPct.toFixed(1) + '%';
-                dot.style.left = (50 + (Math.random() * 2 - 1) * spread).toFixed(1) + '%';
-                dot.style.setProperty('--sd', (1.1 + Math.random() * 1.4).toFixed(2) + 's');
-                dot.style.setProperty('--sdel', (-Math.random() * 2).toFixed(2) + 's');
-                sparklesLayer.appendChild(dot);
-            }
-
-            /* Persistent Audio Controller (#bgSong — snowman.mp3) */
-            var bgSong = document.getElementById('bgSong');
-            var musicToggle = document.getElementById('musicToggle');
-            var musicToggleLabel = document.getElementById('musicToggleLabel');
-            var nowPlayingLabel = document.getElementById('nowPlayingLabel');
-            var vinylBadge = document.getElementById('vinylBadge');
-            var songMissing = false;
-
-            function syncMusicUI(playing) {
-                musicToggle.classList.toggle('is-playing', playing);
-                if (songMissing) {
-                    musicToggleLabel.textContent = 'No MP3';
-                    nowPlayingLabel.textContent = 'Now Playing: Snowman — Sia (No MP3)';
-                    vinylBadge.classList.remove('is-spinning');
-                    return;
-                }
-                musicToggleLabel.textContent = playing ? 'Pause' : 'Play';
-                vinylBadge.classList.toggle('is-spinning', playing);
-                nowPlayingLabel.textContent = 'Now Playing: Snowman — Sia';
-            }
-
-            function safePlayAudio() {
-                if (!bgSong) return;
-                try {
-                    var p = bgSong.play();
-                    if (p && typeof p.then === 'function') {
-                        p.then(function () { songMissing = false; syncMusicUI(true); })
-                         .catch(function () { syncMusicUI(false); });
-                    } else { syncMusicUI(true); }
-                } catch (e) { syncMusicUI(false); }
-            }
-
-            bgSong.addEventListener('play', function () { songMissing = false; syncMusicUI(true); });
-            bgSong.addEventListener('pause', function () { syncMusicUI(false); });
-            bgSong.addEventListener('error', function () { songMissing = true; syncMusicUI(false); });
-            musicToggle.addEventListener('click', function () {
-                if (bgSong.paused) safePlayAudio();
-                else { try { bgSong.pause(); } catch (e) {} syncMusicUI(false); }
-            });
-
-            /* Safe Web Audio API Firework Sound Synthesizer */
-            var fwAudioCtx = null;
-            var fwNoiseBuffer = null;
-            var fwSoundEnabled = true;
-
-            function initFireworkAudio() {
-                try {
-                    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    if (!fwAudioCtx) fwAudioCtx = new AudioCtx();
-                    if (fwAudioCtx.state === 'suspended') fwAudioCtx.resume().catch(function () {});
-                    if (!fwNoiseBuffer && fwAudioCtx) {
-                        var len = Math.floor(fwAudioCtx.sampleRate * 0.8);
-                        fwNoiseBuffer = fwAudioCtx.createBuffer(1, len, fwAudioCtx.sampleRate);
-                        var ch = fwNoiseBuffer.getChannelData(0);
-                        for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-                    }
-                } catch (e) {}
-            }
-
-            function playFireworkSound() {
-                if (!fwSoundEnabled || activePage !== 1 || !fwAudioCtx || fwAudioCtx.state !== 'running' || !fwNoiseBuffer) return;
-                try {
-                    var now = fwAudioCtx.currentTime;
-                    var boom = fwAudioCtx.createBufferSource();
-                    boom.buffer = fwNoiseBuffer;
-                    var bFilter = fwAudioCtx.createBiquadFilter();
-                    bFilter.type = 'lowpass';
-                    bFilter.frequency.setValueAtTime(220, now);
-                    bFilter.frequency.exponentialRampToValueAtTime(60, now + 0.38);
-                    var bGain = fwAudioCtx.createGain();
-                    bGain.gain.setValueAtTime(0.001, now);
-                    bGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
-                    bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-                    boom.connect(bFilter); bFilter.connect(bGain); bGain.connect(fwAudioCtx.destination);
-                    boom.start(now); boom.stop(now + 0.44);
-                } catch (e) {}
-            }
-
-            function unlockAudioOnce() {
-                initFireworkAudio();
-                window.removeEventListener('pointerdown', unlockAudioOnce);
-                window.removeEventListener('touchstart', unlockAudioOnce);
-                window.removeEventListener('click', unlockAudioOnce);
-            }
-            window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
-            window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
-            window.addEventListener('click', unlockAudioOnce, { passive: true });
-
-            /* Lightweight Canvas Fireworks (DPR <= 1.5, max 3 bursts, max 30 particles/burst) */
-            var canvas = document.getElementById('skyCanvas');
-            var ctx = canvas.getContext('2d');
-            var width = window.innerWidth;
-            var height = window.innerHeight;
-            var MAX_BURSTS = 3;
-            var MAX_PARTICLES = MAX_BURSTS * 30;
-            var particles = [];
-            var palette = ['255, 224, 178', '255, 158, 194', '244, 114, 182', '217, 70, 239'];
-            var rafId = null;
-            var autoTimer = null;
-            var lastTime = 0;
-
-            function resizeCanvas() {
-                width = window.innerWidth;
-                height = window.innerHeight;
-                var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-                canvas.width = Math.floor(width * dpr);
-                canvas.height = Math.floor(height * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            function spawnBurst(x, y, withSound) {
-                if (activePage !== 1) return;
-                var color = palette[Math.floor(Math.random() * palette.length)];
-                var count = 24;
-                for (var i = 0; i < count; i++) {
-                    if (particles.length >= MAX_PARTICLES) particles.shift();
-                    var angle = (Math.PI * 2 * i) / count;
-                    var speed = 1.4 + Math.random() * 2.2;
-                    particles.push({
-                        x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-                        size: 1.5 + Math.random() * 1.2, life: 0, maxLife: 0.85 + Math.random() * 0.25, color: color
-                    });
-                }
-                if (withSound !== false) playFireworkSound();
-            }
-
-            function animateFireworks(now) {
-                if (!lastTime) lastTime = now;
-                var dt = Math.min(0.05, (now - lastTime) / 1000);
-                lastTime = now;
-                ctx.clearRect(0, 0, width, height);
-                for (var i = particles.length - 1; i >= 0; i--) {
-                    var p = particles[i];
-                    p.life += dt;
-                    if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
-                    var alpha = 1 - p.life / p.maxLife;
-                    p.x += p.vx; p.y += p.vy;
-                    p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.04;
-                    ctx.fillStyle = 'rgba(' + p.color + ',' + alpha.toFixed(2) + ')';
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                rafId = requestAnimationFrame(animateFireworks);
-            }
-
-            function startFireworks() {
-                fwSoundEnabled = true;
-                if (rafId !== null) return;
-                lastTime = 0;
-                rafId = requestAnimationFrame(animateFireworks);
-                spawnBurst(width * 0.3, height * 0.28, true);
-                spawnBurst(width * 0.7, height * 0.24, false);
-                autoTimer = setInterval(function () {
-                    spawnBurst(width * (0.16 + Math.random() * 0.68), height * (0.18 + Math.random() * 0.3), true);
-                }, 1900);
-            }
-
-            function stopFireworks() {
-                fwSoundEnabled = false;
-                if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-                if (autoTimer !== null) { clearInterval(autoTimer); autoTimer = null; }
-                particles.length = 0;
-                ctx.clearRect(0, 0, width, height);
-            }
-
-            canvas.addEventListener('pointerdown', function (e) {
-                initFireworkAudio();
-                spawnBurst(e.clientX, e.clientY, true);
-            });
-
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-
-            /* 4-Stage Page 1 Reveal Sequence */
-            var page1El = document.getElementById('page1');
-            var countdownOverlay = document.getElementById('countdownOverlay');
-            var countdownNum = document.getElementById('countdownNum');
-            var seqTimers = [];
-
-            function clearRevealTimers() {
-                seqTimers.forEach(clearTimeout);
-                seqTimers = [];
-            }
-
-            function runRevealSequence() {
-                clearRevealTimers();
-                stopFireworks();
-                page1El.classList.remove('tower-lit', 'text-revealed');
-                countdownOverlay.classList.remove('is-hidden');
-                countdownNum.classList.remove('pop');
-                countdownNum.textContent = '';
-
-                [{ d: 200, t: '3' }, { d: 1200, t: '2' }, { d: 2200, t: '1' }].forEach(function (step) {
-                    seqTimers.push(setTimeout(function () {
-                        countdownNum.classList.remove('pop');
-                        void countdownNum.offsetWidth;
-                        countdownNum.textContent = step.t;
-                        countdownNum.classList.add('pop');
-                    }, step.d));
-                });
-
-                // Stage 3: Golden Tower Light-Up
-                seqTimers.push(setTimeout(function () {
-                    countdownOverlay.classList.add('is-hidden');
-                    page1El.classList.add('tower-lit');
-                }, 3200));
-
-                // Stage 4: Fireworks + Text Reveal
-                seqTimers.push(setTimeout(function () {
-                    page1El.classList.add('text-revealed');
-                    startFireworks();
-                }, 4800));
-            }
-
-            runRevealSequence();
-
-            /* Page 2: Max 14 lightweight snowflakes */
-            var snowLayer = document.getElementById('snowLayer');
-            for (var s = 0; s < 14; s++) {
-                var fl = document.createElement('span');
-                fl.className = 'snowflake';
-                var fs = 2.5 + Math.random() * 3;
-                fl.style.width = fs.toFixed(1) + 'px';
-                fl.style.height = fs.toFixed(1) + 'px';
-                fl.style.left = (Math.random() * 100).toFixed(1) + '%';
-                fl.style.setProperty('--drift', ((Math.random() - 0.5) * 32).toFixed(0) + 'px');
-                fl.style.animationDuration = (6 + Math.random() * 5).toFixed(2) + 's';
-                fl.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
-                snowLayer.appendChild(fl);
-            }
-
-            /* Page 3: Max 10 fireflies, 12 fairy-light bulbs & 10 Polaroid ornaments */
-            var firefliesLayer = document.getElementById('firefliesLayer');
-            for (var ff = 0; ff < 10; ff++) {
-                var fly = document.createElement('span');
-                fly.className = 'firefly';
-                fly.style.left = (8 + Math.random() * 84).toFixed(1) + '%';
-                fly.style.setProperty('--fx', ((Math.random() - 0.5) * 36).toFixed(0) + 'px');
-                fly.style.animationDuration = (7 + Math.random() * 6).toFixed(2) + 's';
-                fly.style.animationDelay = (-Math.random() * 10).toFixed(2) + 's';
-                firefliesLayer.appendChild(fly);
-            }
-
-            var fairyBulbsGroup = document.getElementById('fairyBulbsGroup');
-            var bulbColors = ['#ffe9ad', '#ffc6d4', '#fff6dc', '#f7c986'];
-            var bulbCoords = [
-                [152, 150], [190, 155], [228, 150],
-                [124, 246], [190, 256], [256, 246],
-                [96, 344], [190, 358], [284, 344],
-                [76, 434], [190, 450], [304, 434]
-            ];
-            bulbCoords.forEach(function (pt, i) {
-                var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                c.setAttribute('cx', pt[0]);
-                c.setAttribute('cy', pt[1]);
-                c.setAttribute('r', '3.2');
-                c.setAttribute('fill', bulbColors[i % bulbColors.length]);
-                c.setAttribute('class', 'fairy-bulb');
-                c.style.setProperty('--bdur', (1.3 + (i % 4) * 0.4).toFixed(2) + 's');
-                c.style.setProperty('--bdel', (-Math.random() * 2).toFixed(2) + 's');
-                fairyBulbsGroup.appendChild(c);
-            });
-
-            var ornamentsLayer = document.getElementById('ornamentsLayer');
-            MEMORIES.forEach(function (item, idx) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'ornament-wrap';
-                btn.setAttribute('aria-label', 'Open ' + item.title);
-                btn.style.left = item.x + '%';
-                btn.style.top = item.y + '%';
-                btn.style.setProperty('--tilt', item.tilt + 'deg');
-                btn.style.setProperty('--sway-dur', item.swayDur + 's');
-                btn.style.setProperty('--sway-delay', (-item.swayDelay) + 's');
-
-                var hook = document.createElement('span'); hook.className = 'ornament-hook';
-                var str = document.createElement('span'); str.className = 'ornament-string';
-                var card = document.createElement('div'); card.className = 'polaroid-card';
-                var media = document.createElement('div'); media.className = 'polaroid-media';
-                media.style.background = item.gradient;
-
-                if (item.type === 'image') {
-                    var img = document.createElement('img');
-                    img.src = item.src;
-                    img.alt = item.title;
-                    img.loading = 'lazy';
-                    img.onerror = function () { media.textContent = item.icon; };
-                    media.appendChild(img);
-                } else {
-                    media.textContent = item.icon;
-                    var pill = document.createElement('span');
-                    pill.className = 'video-pill';
-                    pill.textContent = '▶ Video';
-                    media.appendChild(pill);
-                }
-
-                var cap = document.createElement('div');
-                cap.className = 'polaroid-caption';
-                cap.textContent = item.title;
-
-                card.appendChild(media);
-                card.appendChild(cap);
-                btn.appendChild(hook);
-                btn.appendChild(str);
-                btn.appendChild(card);
-                btn.addEventListener('click', function () { openLightbox(idx); });
-                ornamentsLayer.appendChild(btn);
-            });
-
-            /* Page 4: Max 10 floating gold dots & Wax-Sealed Envelope */
-            var embersLayer = document.getElementById('embersLayer');
-            for (var e = 0; e < 10; e++) {
-                var emb = document.createElement('span');
-                emb.className = 'ember';
-                emb.style.left = (Math.random() * 100).toFixed(1) + '%';
-                emb.style.setProperty('--edrift', ((Math.random() - 0.5) * 28).toFixed(0) + 'px');
-                emb.style.animationDuration = (6 + Math.random() * 5).toFixed(2) + 's';
-                emb.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
-                embersLayer.appendChild(emb);
-            }
-
-            var envelopeBtn = document.getElementById('envelopeBtn');
-            var envHint = document.getElementById('envHint');
-            var letterCard = document.getElementById('letterCard');
-
-            envelopeBtn.addEventListener('click', function () {
-                envelopeBtn.classList.add('is-open');
-                envHint.style.display = 'none';
-                letterCard.classList.add('is-visible');
-            });
-
-            /* Lightbox Modal */
-            var lightbox = document.getElementById('lightbox');
-            var lbMedia = document.getElementById('lbMedia');
-            var lbTitle = document.getElementById('lbTitle');
-            var lbCaption = document.getElementById('lbCaption');
-            var lbCounter = document.getElementById('lbCounter');
-            var currentIndex = 0;
-            var currentRotation = 0;
-
-            function renderFallback(item) {
-                lbMedia.innerHTML = '';
-                var ic = document.createElement('div'); ic.className = 'lb-fallback-icon'; ic.textContent = item.icon;
-                var nm = document.createElement('div'); nm.className = 'lb-fallback-name'; nm.textContent = item.src;
-                lbMedia.appendChild(ic); lbMedia.appendChild(nm);
-            }
-
-            function openLightbox(idx) {
-                var prevVid = lbMedia.querySelector('video');
-                if (prevVid) { try { prevVid.pause(); } catch (e) {} }
-
-                currentIndex = (idx + MEMORIES.length) % MEMORIES.length;
-                var item = MEMORIES[currentIndex];
-                currentRotation = 0;
-                lbMedia.innerHTML = '';
-                lbMedia.style.background = item.gradient;
-                lbCounter.textContent = (currentIndex + 1) + ' / ' + MEMORIES.length;
-
-                if (item.type === 'image') {
-                    var img = document.createElement('img');
-                    img.src = item.src;
-                    img.alt = item.title;
-                    img.onerror = function () { renderFallback(item); };
-                    lbMedia.appendChild(img);
-                } else {
-                    var vid = document.createElement('video');
-                    vid.src = item.src;
-                    vid.controls = true;
-                    vid.preload = 'none';
-                    vid.playsInline = true;
-                    vid.setAttribute('playsinline', '');
-                    vid.onerror = function () { renderFallback(item); };
-                    lbMedia.appendChild(vid);
-                }
-                lbTitle.textContent = item.title;
-                lbCaption.textContent = item.caption;
-                lightbox.classList.add('is-open');
-            }
-
-            function closeLightbox() {
-                var vid = lbMedia.querySelector('video');
-                if (vid) { try { vid.pause(); } catch (e) {} }
-                lightbox.classList.remove('is-open');
-            }
-
-            document.getElementById('lbClose').addEventListener('click', closeLightbox);
-            document.getElementById('lbPrev').addEventListener('click', function () { openLightbox(currentIndex - 1); });
-            document.getElementById('lbNext').addEventListener('click', function () { openLightbox(currentIndex + 1); });
-            document.getElementById('lbRotate').addEventListener('click', function () {
-                currentRotation = (currentRotation + 90) % 360;
-                var el = lbMedia.querySelector('img, video');
-                if (el) el.style.transform = 'rotate(' + currentRotation + 'deg)';
-            });
-            lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
-
-            /* Smooth 4-Page Navigation */
-            var pages = {
-                1: page1El,
-                2: document.getElementById('page2'),
-                3: document.getElementById('page3'),
-                4: document.getElementById('page4')
-            };
-            var activePage = 1;
-
-            function goToPage(num) {
-                if (num === activePage || !pages[num]) return;
-                closeLightbox();
-                var prevEl = pages[activePage];
-                var nextEl = pages[num];
-                var leavingP1 = activePage === 1;
-                activePage = num;
-
-                if (leavingP1) {
-                    clearRevealTimers();
-                    stopFireworks();
-                }
-
-                prevEl.classList.remove('is-active');
-                musicToggle.classList.toggle('is-shown', num >= 2);
-
-                setTimeout(function () {
-                    prevEl.classList.remove('is-visible');
-                    nextEl.classList.add('is-visible');
-                    nextEl.scrollTop = 0;
-                    if (num === 1) runRevealSequence();
-                    requestAnimationFrame(function () { nextEl.classList.add('is-active'); });
-                }, 260);
-            }
-
-            document.getElementById('toPage2Btn').addEventListener('click', function (e) { e.stopPropagation(); goToPage(2); });
-            document.getElementById('playAndOpenBtn').addEventListener('click', function () {
-                safePlayAudio();
-                setTimeout(function () { goToPage(3); }, 450);
-            });
-            document.getElementById('manualToPage3Btn').addEventListener('click', function () { goToPage(3); });
-            document.getElementById('toPage4Btn').addEventListener('click', function () { goToPage(4); });
-            document.getElementById('backToStartBtn').addEventListener('click', function () { goToPage(1); });
-        })();
-    </script>
-</body>
-</html>
+            position: rel
