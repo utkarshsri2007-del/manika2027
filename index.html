@@ -9,9 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         /* =========================================================
-         * GLOBAL RESET & MOBILE-FIRST CRASH-PROOF DEFAULTS
-         * - Zero heavy filter: blur() on animated elements
-         * - Strictly transform & opacity animations
+         * GLOBAL RESET
          * ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -24,7 +22,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #070512;
+            background: #000000;
             color: #fff8f0;
             font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -41,7 +39,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.45s ease;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -86,7 +84,7 @@
         }
 
         /* =========================================================
-         * PAGE 1 — PARIS MIDNIGHT & EIFFEL TOWER REVEAL
+         * PAGE 1 — PITCH BLACK -> COUNTDOWN -> AUTO REVEAL
          * ========================================================= */
         #page1 {
             background: linear-gradient(180deg, #060410 0%, #16091f 55%, #240c24 100%);
@@ -94,7 +92,27 @@
             z-index: 10;
         }
 
-        /* Real Photo Background (Primary) */
+        /* SVG Eiffel Tower always sits ready underneath */
+        .eiffel-svg-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 62%, rgba(255, 198, 110, 0.16) 0%, rgba(16, 9, 32, 0.95) 58%, #05030b 100%);
+        }
+
+        .eiffel-svg {
+            width: min(88vw, 390px);
+            height: 84vh;
+            height: 84dvh;
+            display: block;
+        }
+
+        /* Optional photo covers SVG only if it loads successfully */
         .eiffel-photo {
             position: absolute;
             inset: 0;
@@ -102,51 +120,34 @@
             height: 100%;
             object-fit: cover;
             object-position: center bottom;
-            z-index: 0;
-            opacity: 0.92;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.6s ease;
         }
 
-        /* Lightweight Inline SVG Eiffel Tower Fallback */
-        .eiffel-svg-wrap {
-            position: absolute;
-            inset: 0;
-            display: none;
-            align-items: flex-end;
-            justify-content: center;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
+        .eiffel-photo.is-loaded {
+            opacity: 0.94;
         }
 
-        .eiffel-svg-wrap.is-fallback {
-            display: flex;
-        }
-
-        .eiffel-svg {
-            width: min(88vw, 390px);
-            height: 84dvh;
-            display: block;
-        }
-
-        /* Rotating Summit Beacon Beam (Transform Only) */
+        /* Rotating Summit Beacon Beam */
         .beacon-beam {
             position: absolute;
-            top: 12%;
+            top: 16%;
             left: 50%;
             width: 140vw;
             height: 3px;
             margin-left: -70vw;
-            background: linear-gradient(90deg, rgba(255,244,200,0) 0%, rgba(255,244,200,0.55) 50%, rgba(255,244,200,0) 100%);
+            background: linear-gradient(90deg, rgba(255,244,200,0) 0%, rgba(255,244,200,0.6) 50%, rgba(255,244,200,0) 100%);
             opacity: 0;
             transform-origin: center center;
-            transition: opacity 1.4s ease;
             pointer-events: none;
-            z-index: 1;
+            z-index: 2;
+            animation: beaconShow 2s ease 4s forwards, beaconSweep 7s linear 4s infinite;
         }
 
-        #page1.tower-lit .beacon-beam {
-            opacity: 0.7;
-            animation: beaconSweep 7s linear infinite;
+        @keyframes beaconShow {
+            from { opacity: 0; }
+            to { opacity: 0.72; }
         }
 
         @keyframes beaconSweep {
@@ -155,42 +156,46 @@
             100% { transform: rotate(-18deg); }
         }
 
-        /* Dark-to-Lit Reveal Overlay (No filter: brightness on huge images!) */
+        /* Pure Black Start Mask -> Auto-fades after 3.3s countdown (Never gets stuck!) */
         .p1-dark-mask {
             position: absolute;
             inset: 0;
-            background: #04020a;
-            opacity: 0.88;
-            transition: opacity 2s ease;
-            z-index: 2;
+            background: #000000;
+            opacity: 1;
+            z-index: 3;
             pointer-events: none;
+            animation: autoRevealMask 3.2s ease-in-out 3.3s forwards;
         }
 
-        #page1.tower-lit .p1-dark-mask {
-            opacity: 0.22;
+        @keyframes autoRevealMask {
+            from { opacity: 1; }
+            to { opacity: 0.18; }
         }
 
         /* Readability Gradient Scrim */
         .p1-scrim {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(8, 4, 18, 0.58) 0%, rgba(8, 4, 18, 0.08) 38%, rgba(8, 4, 18, 0.2) 64%, rgba(12, 4, 20, 0.78) 100%);
-            z-index: 3;
+            background: linear-gradient(180deg, rgba(8, 4, 18, 0.55) 0%, rgba(8, 4, 18, 0.08) 38%, rgba(8, 4, 18, 0.2) 64%, rgba(12, 4, 20, 0.8) 100%);
+            opacity: 0;
+            z-index: 4;
             pointer-events: none;
+            animation: simpleFadeIn 2s ease 3.6s forwards;
         }
 
-        /* Lightweight Golden Sparkles (Max 16 dots, opacity only) */
+        /* Lightweight Golden Sparkles */
         .sparkles-layer {
             position: absolute;
             inset: 0;
-            z-index: 4;
+            z-index: 5;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 1.2s ease;
+            animation: simpleFadeIn 2s ease 4s forwards;
         }
 
-        #page1.tower-lit .sparkles-layer {
-            opacity: 1;
+        @keyframes simpleFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .sparkle-dot {
@@ -213,21 +218,21 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 5;
+            z-index: 6;
             display: block;
             touch-action: manipulation;
         }
 
-        /* Stage 2: 3-2-1 Countdown Overlay */
+        /* 3-2-1 Countdown Overlay */
         .countdown-overlay {
             position: absolute;
             inset: 0;
-            z-index: 7;
+            z-index: 9;
             display: flex;
             align-items: center;
             justify-content: center;
             pointer-events: none;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.4s ease;
         }
 
         .countdown-overlay.is-hidden {
@@ -236,16 +241,16 @@
 
         .countdown-num {
             font-family: 'Playfair Display', Georgia, serif;
-            font-size: clamp(5rem, 26vw, 8.5rem);
+            font-size: clamp(5.5rem, 28vw, 9rem);
             font-weight: 600;
             color: #fff3d2;
-            text-shadow: 0 0 28px rgba(255, 200, 120, 0.85), 0 0 10px rgba(244, 114, 182, 0.65);
+            text-shadow: 0 0 28px rgba(255, 200, 120, 0.9), 0 0 12px rgba(244, 114, 182, 0.65);
             opacity: 0;
             transform: scale(0.6);
         }
 
         .countdown-num.pop {
-            animation: countPop 0.9s ease forwards;
+            animation: countPop 0.95s ease forwards;
         }
 
         @keyframes countPop {
@@ -255,10 +260,10 @@
             100% { opacity: 0; transform: scale(1.22); }
         }
 
-        /* Stage 4: Page 1 Foreground Content */
+        /* Page 1 Foreground Content -> Auto-reveals at 4.5s */
         .p1-content {
             position: relative;
-            z-index: 6;
+            z-index: 7;
             width: 100%;
             height: 100%;
             display: flex;
@@ -270,12 +275,12 @@
             pointer-events: none;
             opacity: 0;
             transform: translateY(10px);
-            transition: opacity 0.9s ease, transform 0.9s ease;
+            animation: autoRevealText 1s ease 4.5s forwards;
         }
 
-        #page1.text-revealed .p1-content {
-            opacity: 1;
-            transform: translateY(0);
+        @keyframes autoRevealText {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .p1-title {
@@ -629,15 +634,4 @@
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1;
-            border-radius: 4px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 1.05rem;
-            background: #143c32;
-        }
-
-        .polaroid-media img {
-            width: 100%
+            
