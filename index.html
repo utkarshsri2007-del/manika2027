@@ -8,9 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* =========================================================
-         * GLOBAL RESET
-         * ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -46,9 +43,7 @@
         .page.is-visible { display: flex; }
         .page.is-active { opacity: 1; }
 
-        /* =========================================================
-         * FLOATING MUSIC PILL (Pages 2, 3, 4)
-         * ========================================================= */
+        /* Floating Music Pill (Pages 2, 3, 4) */
         .music-pill {
             position: fixed;
             top: calc(env(safe-area-inset-top, 10px) + 10px);
@@ -84,7 +79,7 @@
         }
 
         /* =========================================================
-         * PAGE 1 — PITCH BLACK -> COUNTDOWN -> AUTO REVEAL
+         * PAGE 1 — PITCH BLACK -> COUNTDOWN -> EIFFEL REVEAL
          * ========================================================= */
         #page1 {
             background: linear-gradient(180deg, #060410 0%, #16091f 55%, #240c24 100%);
@@ -92,7 +87,6 @@
             z-index: 10;
         }
 
-        /* SVG Eiffel Tower always sits ready underneath */
         .eiffel-svg-wrap {
             position: absolute;
             inset: 0;
@@ -112,7 +106,6 @@
             display: block;
         }
 
-        /* Optional photo covers SVG only if it loads successfully */
         .eiffel-photo {
             position: absolute;
             inset: 0;
@@ -125,11 +118,8 @@
             transition: opacity 0.6s ease;
         }
 
-        .eiffel-photo.is-loaded {
-            opacity: 0.94;
-        }
+        .eiffel-photo.is-loaded { opacity: 0.94; }
 
-        /* Rotating Summit Beacon Beam */
         .beacon-beam {
             position: absolute;
             top: 16%;
@@ -156,7 +146,7 @@
             100% { transform: rotate(-18deg); }
         }
 
-        /* Pure Black Start Mask -> Auto-fades after 3.3s countdown (Never gets stuck!) */
+        /* Pure Black Start Mask -> Auto-reveals at 3.2s */
         .p1-dark-mask {
             position: absolute;
             inset: 0;
@@ -164,7 +154,7 @@
             opacity: 1;
             z-index: 3;
             pointer-events: none;
-            animation: autoRevealMask 3.2s ease-in-out 3.3s forwards;
+            animation: autoRevealMask 3.2s ease-in-out 3.2s forwards;
         }
 
         @keyframes autoRevealMask {
@@ -172,7 +162,6 @@
             to { opacity: 0.18; }
         }
 
-        /* Readability Gradient Scrim */
         .p1-scrim {
             position: absolute;
             inset: 0;
@@ -183,7 +172,6 @@
             animation: simpleFadeIn 2s ease 3.6s forwards;
         }
 
-        /* Lightweight Golden Sparkles */
         .sparkles-layer {
             position: absolute;
             inset: 0;
@@ -212,7 +200,6 @@
             100% { opacity: 1; transform: scale(1.25); }
         }
 
-        /* Fireworks Canvas */
         #skyCanvas {
             position: absolute;
             inset: 0;
@@ -235,9 +222,7 @@
             transition: opacity 0.4s ease;
         }
 
-        .countdown-overlay.is-hidden {
-            opacity: 0;
-        }
+        .countdown-overlay.is-hidden { opacity: 0; }
 
         .countdown-num {
             font-family: 'Playfair Display', Georgia, serif;
@@ -260,7 +245,6 @@
             100% { opacity: 0; transform: scale(1.22); }
         }
 
-        /* Page 1 Foreground Content -> Auto-reveals at 4.5s */
         .p1-content {
             position: relative;
             z-index: 7;
@@ -275,7 +259,7 @@
             pointer-events: none;
             opacity: 0;
             transform: translateY(10px);
-            animation: autoRevealText 1s ease 4.5s forwards;
+            animation: autoRevealText 1s ease 4.4s forwards;
         }
 
         @keyframes autoRevealText {
@@ -626,12 +610,38 @@
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
         }
 
-        .ornament-wrap:active .polaroid-card {
-            transform: scale(1.08);
-        }
+        .ornament-wrap:active .polaroid-card { transform: scale(1.08); }
 
         .polaroid-media {
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1;
-            
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.05rem;
+            background: linear-gradient(135deg, #2d5a4e 0%, #143c32 100%);
+        }
+
+        .polaroid-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .polaroid-fallback {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .polaroid-media.is-empty .polaroid-fallback { display: flex; }
+
+      
